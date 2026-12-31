@@ -201,13 +201,11 @@ class PerformanceCounterPlugin(var additionalCounterCount : Int,
         when(counterReaded.msb){
           whenIndexed(counters, cmd.address)(_.value.msb := False)
         }
-        when(cmd.flusher) {
-          goto(WRITE_LOW)
-        } otherwise {
+        when(!cmd.flusher) {
           resultCsr := calc
           done := True
-          goto(IDLE)
         }
+        goto(WRITE_LOW) //Also for CSR reads, else the msb cleared above is lost
       }
 
       WRITE_LOW whenIsActive{
